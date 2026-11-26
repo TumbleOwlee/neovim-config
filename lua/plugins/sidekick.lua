@@ -21,6 +21,30 @@ return {
     {
         'folke/sidekick.nvim',
         event = 'LspAttach',
+        init = function()
+            -- NVIM_CLAUDE=1 opens Claude Code on startup. Waiting for UIEnter sizes the float to the real screen
+            -- instead of the default 80x24 grid. The variable is cleared so the terminals nvim starts (and an nvim
+            -- run in them) don't inherit it. A new session is started directly: toggle() would offer the Claude Code
+            -- processes running in other tmux panes in a picker
+            if vim.env.NVIM_CLAUDE then
+                vim.env.NVIM_CLAUDE = nil
+                vim.api.nvim_create_autocmd('UIEnter', {
+                    once = true,
+                    callback = function()
+                        local State = require('sidekick.cli.state')
+                        for _, s in ipairs(State.get({ name = 'claude' })) do
+                            if not s.session then
+                                local state = State.attach(s, { show = true, focus = true })
+                                if state.terminal then
+                                    state.terminal:focus()
+                                end
+                                return
+                            end
+                        end
+                    end,
+                })
+            end
+        end,
         keys = {
             -- Like <C-f> accepting inline suggestions in insert mode, falls back to scrolling a page down
             {
@@ -46,7 +70,7 @@ return {
             cli = {
                 win = {
                     layout = 'float',
-                    float = { width = 0.9, height = 0.9, border = 'single' },
+                    float = { width = 1.0, height = 1.0, border = 'none' },
                 },
                 tools = {
                     -- Claude Code runs in nvim's terminal, not in tmux, so it doesn't get the tmux variables of an
