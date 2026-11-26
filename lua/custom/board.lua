@@ -610,7 +610,8 @@ function M.pick_focus()
         prompt = 'Follow run',
         format_item = function(slug)
             local run = by_slug[slug]
-            return (run and ('%s  %s'):format(slug, run.parent.state) or slug) .. (slug == state.focus and '  ●' or '')
+            return (run and ('%s  %s'):format(slug, run.parent.state) or slug)
+                .. (slug == state.focus and '  ●' or '')
         end,
     }, function(slug)
         if slug then
