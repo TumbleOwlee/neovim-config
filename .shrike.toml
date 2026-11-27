@@ -1,0 +1,41 @@
+[project]
+profile = "stylua"
+
+[stylua]
+dockerfile = ".shrike/stylua.Dockerfile"
+
+[stylua.format]
+desc = "Run formatter on all files."
+cmd = 'find . -name "*.lua" -exec stylua {} \;'
+
+[neovim]
+dockerfile = ".shrike/neovim.Dockerfile"
+
+[neovim.create-dir]
+desc = "Create configuration directory."
+cmd = "mkdir -p ~/.config/nvim"
+hidden = true
+
+[neovim.cp-files]
+desc = "Copy configurations into configuration directory."
+cmd = "cp -r ./init.lua ./lua ./after ./lazy-lock.json ~/.config/nvim"
+hidden = true
+
+[neovim.sync-install]
+desc = "Perform synchronous installation."
+cmd = "nvim --headless +'SyncInstall' +qall"
+hidden = true
+
+[neovim.check]
+desc = "Check installation process."
+pipeline = ["create-dir", "cp-files", "sync-install"]
+
+[neovim.package]
+desc = "Package configuration installation."
+cmd = "tar cvfz /workspace/neovim-config.tar.gz .local/share/nvim/ .config/nvim"
+workdir = "/root/"
+hidden = true
+
+[neovim.artifact]
+desc = "Create installation artifact."
+pipeline = ["create-dir", "cp-files", "sync-install", "package"]
